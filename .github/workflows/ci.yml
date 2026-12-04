@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  # release-please.yml starts CI on the release PR branch, which GITHUB_TOKEN pushes.
+  workflow_dispatch:
   push:
     branches: [main]
 

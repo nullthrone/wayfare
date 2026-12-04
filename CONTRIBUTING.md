@@ -99,6 +99,8 @@ chore(deps): bump sharp
 
 Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`, `build`. Breaking changes: `feat!:` plus a `BREAKING CHANGE:` footer.
 
+The commit types drive releases: [release-please](https://github.com/googleapis/release-please) turns `fix` into a patch, `feat` into a minor and a breaking change into a major version in its release PR, and the maintainer releases by merging that PR (see [docs/en/operator/firebase.md](docs/en/operator/firebase.md)).
+
 **PR checklist** (also in the PR template):
 
 - [ ] `npm run lint && npm run typecheck && npm test` pass

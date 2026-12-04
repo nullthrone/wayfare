@@ -5,7 +5,7 @@ Betreibe Wayfare serverless auf Google Firebase: **App Hosting** (Next.js auf Cl
 Es gibt drei Wege:
 
 1. **[Bootstrap-Skript in Cloud Shell](#_1-bootstrap-in-cloud-shell-empfohlen)** – ein Befehl, interaktiv, beliebig wiederholbar. Empfohlen.
-2. **[Release-Workflow](#_2-bei-jedem-release-deployen-github-actions)** – GitHub Actions deployt, sobald du ein GitHub Release veröffentlichst.
+2. **[Release-Workflow](#_2-bei-jedem-release-deployen-github-actions)** – GitHub Actions deployt jedes Release (gemergter Release-PR oder veröffentlichtes GitHub Release).
 3. **[Manuelle Einrichtung](#_3-manuelle-einrichtung-fur-profis)** – wenn du jeden Schritt selbst machen willst.
 
 ::: info Kosten
@@ -90,7 +90,11 @@ gcloud projects delete DEIN_PROJEKT       # oder alles auf einmal
 
 ## 2. Bei jedem Release deployen (GitHub Actions)
 
-`.github/workflows/firebase-release.yml` deployt Firestore-Regeln/-Indizes und das App-Hosting-Backend, wenn du ein **GitHub Release veröffentlichst** (oder den Workflow manuell startest). Lege ein Release mit der Version als Namen an, z. B. `v0.2.0` – der Workflow checkt dieses Tag aus, führt Lint, Typecheck und Tests aus (schlägt etwas fehl, wird nichts deployt), deployt, fragt dann bis zu 10 Minuten lang `/api/health` ab und schreibt URL und Version in die Job-Zusammenfassung.
+`.github/workflows/firebase-release.yml` deployt Firestore-Regeln/-Indizes und das App-Hosting-Backend für ein Release-Tag: Der Workflow checkt dieses Tag aus, führt Lint, Typecheck und Tests aus (schlägt etwas fehl, wird nichts deployt), deployt, fragt dann bis zu 10 Minuten lang `/api/health` ab und schreibt URL und Version in die Job-Zusammenfassung.
+
+**Releases (dieses Repository).** [release-please](https://github.com/googleapis/release-please) hält auf `main` einen Release-Pull-Request (`chore(main): release X.Y.Z`) offen; Conventional Commits bestimmen die Version (`fix:` → Patch, `feat:` → Minor, `feat!:` → Major). Das Mergen erhöht die Version in `package.json`, ergänzt `CHANGELOG.md`, legt das Tag (z. B. `v1.1.0`) und das GitHub Release an, und `.github/workflows/release-please.yml` startet danach den Deploy-Workflow für dieses Tag. Den Release-PR öffnet GitHub Actions, daher zählt sein CI-Lauf nicht als Check: PR schließen und wieder öffnen, CI abwarten, dann mergen (erneut schließen und öffnen, falls release-please ihn danach aktualisiert). Die Repository-Einstellung *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests* muss aktiviert sein. Der Deploy läuft aus dem Push auf `main`; schränkst du die Branches der Umgebung `production` ein, muss sie Deployments von `main` erlauben.
+
+**Weitere Auslöser.** Ein von Hand veröffentlichtes GitHub Release (mit der Version als Namen, z. B. `v1.1.0`) oder ein manueller Start des Workflows (optionale Eingabe `ref`) deployt ebenfalls – der übliche Weg in Forks ohne release-please.
 
 **Aktivierung.** Der Deploy-Job läuft, wenn das Repository `nullthrone/wayfare` ist (beim Maintainer immer an) **oder** die Repository-Variable `FIREBASE_DEPLOY_ENABLED` auf `true` steht. In einem Fork oder Klon tut der Workflow also nichts, bis du dich dafür entscheidest; er gibt nur einen Hinweis in der Job-Zusammenfassung aus.
 

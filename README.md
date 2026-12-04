@@ -60,7 +60,7 @@ npm run dev              # http://localhost:3000
 npm run lint && npm run typecheck && npm test
 ```
 
-Needs Node.js 22. Without `SMTP_URL`, magic links are printed to the console.
+Needs Node.js 22.20 or later. Without `SMTP_URL`, magic links are printed to the console.
 
 ## ☁️ Deploy on Firebase
 

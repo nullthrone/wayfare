@@ -23,6 +23,10 @@ RUN WAYFARE_SECRET=build-time-dummy-secret-not-used-at-runtime-0000 npm run buil
 # ---------- runner ----------
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
+# Node >= 22.20.0 bundles OpenSSL 3.5, so outgoing TLS (SMTP, OAuth, S3) offers the hybrid
+# post-quantum group X25519MLKEM768 by default. The floating 22 tag already resolves past that;
+# this guard fails the build if a stale cached base image ever does not.
+RUN node -e "const [a,b]=process.versions.openssl.split('.').map(Number); if (a<3||(a===3&&b<5)) { console.error('OpenSSL '+process.versions.openssl+' < 3.5: no X25519MLKEM768'); process.exit(1) }"
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \

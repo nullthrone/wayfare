@@ -6,7 +6,7 @@ Thanks for helping! Wayfare is a small, friendly project — bug reports, docs f
 
 ## Setup
 
-Requirements: **Node.js 22**, npm. (Docker only if you want to test the container.)
+Requirements: **Node.js 22.20 or later**, npm. (Docker only if you want to test the container.)
 
 ```bash
 git clone https://github.com/<you>/wayfare.git && cd wayfare

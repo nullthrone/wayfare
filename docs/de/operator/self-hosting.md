@@ -60,6 +60,8 @@ photos.example.com {
 
 Binde den Container nur an localhost, indem du das Port-Mapping in der Compose-Datei auf `"127.0.0.1:3000:3000"` änderst. Nginx oder Traefik funktionieren genauso – reiche die Header `Host` und `X-Forwarded-*` durch und erlaube Request-Bodies mindestens in der Größe deines größten Fotos (`maxUploadMb`, Standard 25 MB; die App akzeptiert bis zu 30 MB pro Request).
 
+Der Proxy terminiert TLS und bestimmt damit den Schlüsselaustausch. Damit mitgeschnittener Verkehr auch gegen künftige Quantencomputer geschützt ist, nimm einen Proxy, der die hybride Post-Quanten-Gruppe `X25519MLKEM768` anbietet: Caddy ab 2.10 tut das von sich aus; Traefik ab 3.5 ebenfalls, solange du `curvePreferences` nicht setzt (oder `X25519MLKEM768` mit aufnimmst); Nginx muss gegen OpenSSL 3.5 oder neuer gelinkt sein und tut es dann mit der Voreinstellung `ssl_ecdh_curve auto` (oder explizit `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;`). Browser ohne Unterstützung fallen automatisch auf klassisches `X25519` zurück.
+
 ## Volumes und Daten
 
 Alles liegt in `/data`:
@@ -111,4 +113,4 @@ npm run build
 WAYFARE_SECRET=... WAYFARE_BASE_URL=... npm start
 ```
 
-Nötig sind Node.js 22 und eine Plattform, die von `better-sqlite3` und `sharp` unterstützt wird.
+Nötig sind Node.js 22.20 oder neuer (es bringt OpenSSL 3.5 mit, sodass die ausgehenden TLS-Verbindungen der App – SMTP, OAuth, S3 – `X25519MLKEM768` anbieten) und eine Plattform, die von `better-sqlite3` und `sharp` unterstützt wird. Das Docker-Image prüft das beim Bauen.
